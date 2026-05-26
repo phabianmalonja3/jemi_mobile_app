@@ -1,0 +1,60 @@
+# flutter_native_splash.yaml
+
+# Background color for splash screen
+# Colors can be defined as: 
+# - Named colors: 'white', 'black', etc.
+# - Hex colors: '#FFFFFF', '#6C63FF'
+background_color: "#6C63FF"
+
+# Optional: Set background image
+# background_image: "assets/images/splash_background.png"
+
+# App icon image - this will be centered on the splash screen
+image: "assets/images/splash_icon.png"  # Make sure this image exists
+
+# Optional: Android 12+ specific settings
+android_12:
+  # Background color for Android 12+
+  color: "#6C63FF"
+  
+  # Image for Android 12+ splash screen
+  image: "assets/images/splash_icon.png"
+  
+  # Optional: Icon background color (for Android 12+)
+  # icon_background_color: "#FFFFFF"
+
+# Optional: iOS specific settings
+ios:
+  # Content mode for iOS (center, scaleAspectFit, scaleAspectFill)
+  content_mode: center
+  
+  # iPhone image size (default is 2.0, can be 1.5, 2.0, 3.0)
+  image_size: 2.0
+
+# Optional: Web specific settings
+web:
+  # Background color for web
+  background_color: "#6C63FF"
+  
+  # Image for web
+  image: "assets/images/splash_icon.png"
+
+# Optional: Dark mode settings (for platforms that support it)
+dark_mode:
+  background_color: "#1A1A2E"
+  image: "assets/images/splash_icon_dark.png"
+  
+  android_12:
+    color: "#1A1A2E"
+    image: "assets/images/splash_icon_dark.png"
+
+# Optional: Branding text at the bottom
+# branding:
+#   image: "assets/images/branding.png"
+#   height: 50
+
+# Optional: Full screen splash (hides status bar)
+fullscreen: true
+
+# Optional: Enable/disable info logging
+info_logging: true
