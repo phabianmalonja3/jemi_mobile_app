@@ -225,10 +225,4 @@ class RecentActivity extends StatelessWidget {
     );
   }
 
-  // REMOVE OR COMMENT OUT THIS METHOD - No longer needed
-  // void _viewAllActivities() {
-  //   // Navigate to all activities screen
-  //   // You can implement navigation here
-  //   // print('View all activities tapped');
-  // }
 }

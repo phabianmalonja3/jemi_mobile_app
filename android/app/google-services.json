@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "269149138433",
+    "project_id": "jemiapp",
+    "storage_bucket": "jemiapp.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:269149138433:android:c172b45d2e8232534e1a00",
+        "android_client_info": {
+          "package_name": "com.example.jemiapp"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCRoflUxCM5lPW3AruEvv-fU8TDExo5TC4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

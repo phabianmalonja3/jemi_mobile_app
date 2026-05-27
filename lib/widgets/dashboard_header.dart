@@ -1,5 +1,9 @@
+
 import 'package:flutter/material.dart';
 import 'package:jemiapp/theme/theme.dart';
+import 'package:provider/provider.dart';
+// 1. Hakikisha umeimport provider wako wa Bookings hapa
+import 'package:jemiapp/providers/bookings_provider.dart'; 
 
 class DashboardHeader extends StatelessWidget {
   final String fullName;
@@ -32,7 +36,7 @@ class DashboardHeader extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               _buildProfileSection(),
-              _buildNotificationButton(),
+              _buildNotificationButton(context), // <--- Tunasogeza context hapa
             ],
           ),
           const SizedBox(height: 20),
@@ -65,11 +69,38 @@ class DashboardHeader extends StatelessWidget {
     );
   }
 
-  Widget _buildNotificationButton() {
+  // 2. Tumeongeza BuildContext hapa ili kusikiliza mabadiliko
+  Widget _buildNotificationButton(BuildContext context) {
+    final bookingsProvider = Provider.of<BookingsProvider>(context);
+    final int unreadCount = bookingsProvider.unreadCount; // Tunasoma count kutoka provider
+
     return IconButton(
-      icon: const Icon(Icons.notifications_none_outlined, color: Colors.white, size: 28),
-      onPressed: onNotificationTap,
-    );
+  onPressed: onNotificationTap,
+  
+  icon: unreadCount == 0
+      ? const Icon(
+          Icons.notifications_none_outlined,
+          color: Colors.white,
+          size: 28,
+        )
+      // Kama unreadCount ipo (zaidi ya 0), tunaifungia ndani ya Badge ya asili ya Flutter
+      : Badge(
+          backgroundColor: Colors.red,
+          label: Text(
+            '$unreadCount',
+            style: const TextStyle(
+              color: Colors.white, 
+              fontSize: 10, 
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          child: const Icon(
+            Icons.notifications_none_outlined, 
+            color: Colors.white, 
+            size: 28,
+          ),
+        ),
+);
   }
 
   Widget _buildWalletInfo() {

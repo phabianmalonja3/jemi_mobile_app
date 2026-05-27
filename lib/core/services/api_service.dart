@@ -1,3 +1,4 @@
+// lib/core/services/api_service.dart
 import 'package:dio/dio.dart';
 import 'package:jemiapp/core/constants/app_constants.dart';
 import 'package:jemiapp/core/services/local_storage_service.dart';
@@ -71,6 +72,58 @@ class ApiService {
 
   bool get isInitialized => _isInitialized;
   
+  // =============== ADD THESE METHODS ===============
+  
+  /// POST request
+  Future<Response> post(String endpoint, {Map<String, dynamic>? data}) async {
+    if (!_isInitialized) await init();
+    try {
+      final response = await dio.post(endpoint, data: data);
+      return response;
+    } catch (e) {
+      print('❌ POST error to $endpoint: $e');
+      rethrow;
+    }
+  }
+  
+  /// PUT request
+  Future<Response> put(String endpoint, {Map<String, dynamic>? data}) async {
+    if (!_isInitialized) await init();
+    try {
+      final response = await dio.put(endpoint, data: data);
+      return response;
+    } catch (e) {
+      print('❌ PUT error to $endpoint: $e');
+      rethrow;
+    }
+  }
+  
+  /// GET request
+  Future<Response> get(String endpoint, {Map<String, dynamic>? queryParams}) async {
+    if (!_isInitialized) await init();
+    try {
+      final response = await dio.get(endpoint, queryParameters: queryParams);
+      return response;
+    } catch (e) {
+      print('❌ GET error to $endpoint: $e');
+      rethrow;
+    }
+  }
+  
+  /// DELETE request
+  Future<Response> delete(String endpoint) async {
+    if (!_isInitialized) await init();
+    try {
+      final response = await dio.delete(endpoint);
+      return response;
+    } catch (e) {
+      print('❌ DELETE error to $endpoint: $e');
+      rethrow;
+    }
+  }
+  
+  // =============== EXISTING METHODS ===============
+  
   // Helper method to update token after login
   Future<void> updateToken(String? token) async {
     if (!_isInitialized) await init();
@@ -82,4 +135,49 @@ class ApiService {
   void clearAuth() {
     // Just for consistency, actual token removal handled by storage
   }
+  
+// lib/core/services/api_service.dart
+
+/// Send FCM token to backend (specialized method)
+Future<bool> sendFCMToken(String fcmToken) async {
+  try {
+    // Token ya authentication itaongezwa moja kwa moja na interceptor
+    // Backend itatambua user kupitia hiyo token
+    final response = await post(
+      AppConstants.fcmEndpoint,
+      data: {
+        'fcmToken': fcmToken, // Tu token pekee, hakuna user_id
+      },
+    );
+    
+    if (response.statusCode == 200 || response.statusCode == 201) {
+      print('✅ FCM token sent to backend successfully');
+      return true;
+    } else {
+      print('❌ Failed to send FCM token: ${response.statusCode}');
+      return false;
+    }
+  } catch (e) {
+    print('❌ Error sending FCM token: $e');
+    return false;
+  }
+}
+
+/// Delete FCM token from backend (on logout)
+Future<bool> deleteFCMToken() async {
+  try {
+    // Backend itatambua user kupitia authentication token
+    final response = await delete('/users/fcm-token');
+    
+    if (response.statusCode == 200) {
+      print('✅ FCM token deleted from backend');
+      return true;
+    }
+    return false;
+  } catch (e) {
+    print('❌ Error deleting FCM token: $e');
+    return false;
+  }
+}
+
 }

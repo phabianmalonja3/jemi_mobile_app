@@ -12,9 +12,11 @@ class AppConstants {
   static const Duration animationDuration = Duration(milliseconds: 300);
   
   // API Endpoints (if using API)
-  static const String baseUrl = 'http://192.168.100.44:8080/api/v0.1';
+  static const String baseUrl = 'http://172.20.10.2:8080/api/v0.1';
   static const String loginEndpoint = '/auth/login';
+  static const String fcmEndpoint = '/auth/fcm-token';
   static const String bookingsEndpoint = '/bookings';
+  static const String mybookings = '/bookings/me';
   static const String paymentsEndpoint = '/payments';
   static const String registerEndpoint = '/auth/register';
   static const String forgotPasswordEndpoint = '/auth/forgot-password';

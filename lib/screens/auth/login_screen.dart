@@ -6,6 +6,7 @@ import 'package:jemiapp/data/models/user_model.dart';
 import 'package:jemiapp/theme/theme.dart';
 import 'package:jemiapp/screens/home_screen.dart';
 import 'package:dio/dio.dart';
+import 'package:firebase_messaging/firebase_messaging.dart'; // Tumeongeza hii kwa ajili ya FCM Token
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -41,7 +42,6 @@ class _LoginScreenState extends State<LoginScreen> {
   // Load saved email if "Remember Me" was checked previously
   Future<void> _loadSavedEmail() async {
     try {
-      // Ensure storage is initialized
       if (!_storageService.isInitialized) {
         await _storageService.init();
       }
@@ -57,7 +57,32 @@ class _LoginScreenState extends State<LoginScreen> {
       }
     } catch (e) {
       print('Error loading saved email: $e');
-      // Don't show error to user, just continue
+    }
+  }
+
+  /// Kazi inayochukua FCM Token na kuisajili kwenye database ya Spring Boot
+  Future<void> _sendFcmTokenToBackend() async {
+    try {
+      // 1. Chukua Token ya kifaa kutoka Firebase
+      String? fcmToken = await FirebaseMessaging.instance.getToken();
+      
+      if (fcmToken != null) {
+        print('🚀 Tunasajili FCM Token kwenye Spring Boot: $fcmToken');
+        
+        // 2. Tuma token kwenye endpoint yako ya arifa
+        // Kumbuka: Hakikisha AppConstants.fcmTokenEndpoint ipo, au badilisha hapa kuweka njia sahihi mfano: '/api/v1/users/fcm-token'
+        await _apiService.dio.post(
+          '/auth/fcm-token', // au AppConstants.fcmTokenEndpoint
+          data: {
+            'token': fcmToken,
+            'deviceType': Theme.of(context).platform == TargetPlatform.iOS ? 'IOS' : 'ANDROID',
+          },
+        );
+        print('✓ FCM Token imesajiliwa kikamilifu kwenye backend.');
+      }
+    } catch (e) {
+      // Hapa tunaiweka kwenye print tu ili isizuie mtumiaji kuingia ndani ya app hata kama mtandao unasumbua kidogo upande wa token
+      print('❌ Imeshindikana kutuma FCM Token kwenye Backend: $e');
     }
   }
 
@@ -79,23 +104,23 @@ class _LoginScreenState extends State<LoginScreen> {
 
         print('Login Response: ${response.data}');
 
-        // Kama request imefanikiwa (Status 200 au 201)
         if (response.statusCode == 200 || response.statusCode == 201) {
-          // Save auth data using LocalStorageService
+          // Save auth data using LocalStorageService (Hapa JWT token inahifadhiwa pia)
           bool saved = await _storageService.saveAuthData(response.data);
           
           if (!saved) {
             throw Exception('Failed to save authentication data');
           }
 
+          // **MUHIMU**: Kama ApiService yako inahitaji kupitishiwa Token upya baada ya login ili itengeneze Header za 'Authorization':
+          // await _apiService.updateToken(response.data['token']); 
 
-          print(response.data);
-          
-          // Optional: Retrieve saved user to verify
+          // Baada ya kufanikiwa kuingia, tuma FCM Token sasa hivi backend
+          await _sendFcmTokenToBackend();
+
           UserModel? user = await _storageService.getUser();
           print('Saved user: ${user?.fullName} - Role: ${user?.role}');
           
-          // Handle Remember Me
           if (_rememberMe) {
             await _storageService.saveRememberMe(
               true, 
@@ -111,7 +136,6 @@ class _LoginScreenState extends State<LoginScreen> {
             _isLoading = false;
           });
 
-          // Show success message
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
               content: Text('Login successful! Welcome back!'),
@@ -138,7 +162,6 @@ class _LoginScreenState extends State<LoginScreen> {
         
         if (!mounted) return;
 
-        // Show error message
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(errorMessage),
@@ -174,7 +197,6 @@ class _LoginScreenState extends State<LoginScreen> {
     } else if (e.type == DioExceptionType.cancel) {
       return 'Request was cancelled.';
     } else if (e.response != null) {
-      // Server returned an error response
       final responseData = e.response?.data;
       if (responseData is Map) {
         return responseData['message'] ?? 
@@ -182,7 +204,6 @@ class _LoginScreenState extends State<LoginScreen> {
                'Email or password is incorrect!';
       }
       
-      // Check for specific status codes
       switch (e.response?.statusCode) {
         case 401:
           return 'Invalid email or password. Please try again.';
@@ -209,11 +230,7 @@ class _LoginScreenState extends State<LoginScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              
-
               const SizedBox(height: 20),
-
-              // Logo and Title
               Center(
                 child: Column(
                   children: [
@@ -231,11 +248,12 @@ class _LoginScreenState extends State<LoginScreen> {
                         ),
                         borderRadius: BorderRadius.circular(20),
                       ),
-                      child: const Icon(
-                        Icons.camera_alt_rounded,
-                        color: Colors.white,
-                        size: 40,
-                      ),
+                      child: Image.asset("lo")
+                      //const Icon(
+                      //   Icons.camera_alt_rounded,
+                      //   color: Colors.white,
+                      //   size: 40,
+                      // ),
                     ),
                     const SizedBox(height: 20),
                     Text(
@@ -260,13 +278,11 @@ class _LoginScreenState extends State<LoginScreen> {
 
               const SizedBox(height: 48),
 
-              // Login Form
               Form(
                 key: _formKey,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // Email Field
                     Text(
                       'Email Address',
                       style: TextStyle(
@@ -299,7 +315,6 @@ class _LoginScreenState extends State<LoginScreen> {
 
                     const SizedBox(height: 20),
 
-                    // Password Field
                     Text(
                       'Password',
                       style: TextStyle(
@@ -345,7 +360,6 @@ class _LoginScreenState extends State<LoginScreen> {
 
                     const SizedBox(height: 12),
 
-                    // Remember Me & Forgot Password
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
@@ -390,7 +404,6 @@ class _LoginScreenState extends State<LoginScreen> {
 
                     const SizedBox(height: 32),
 
-                    // Login Button
                     SizedBox(
                       width: double.infinity,
                       child: ElevatedButton(
@@ -425,7 +438,6 @@ class _LoginScreenState extends State<LoginScreen> {
 
                     const SizedBox(height: 32),
 
-                    // Sign Up Link
                     Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
@@ -515,8 +527,6 @@ class _LoginScreenState extends State<LoginScreen> {
   }
   
   Future<void> _sendPasswordResetEmail(String email) async {
-    // TODO: Implement actual password reset API call
-    // Show loading indicator
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text('Password reset link sent to $email'),
